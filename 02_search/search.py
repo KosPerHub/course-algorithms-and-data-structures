@@ -5,6 +5,10 @@ from typing import Union, Optional
 
 
 def _find_all_occurrences(text: str, sub: str) -> list[int]:
+    """Простой перебор (Brute Force) для поиска всех вхождений.
+    
+    Возвращает список индексов, где начинается подстрока.
+    """
     results = []
     n = len(text)
     m = len(sub)
@@ -12,9 +16,9 @@ def _find_all_occurrences(text: str, sub: str) -> list[int]:
     if m == 0 or n < m:
         return results
 
-    # Проходим по строке до момента, когда оставшаяся длина меньше подстроки
+    # Идем до конца минус длина подстроки, чтобы не выйти за границы
     for i in range(n - m + 1):
-        # Проверяем совпадение символов
+        # Сравниваем символы по очереди
         match = True
         for j in range(m):
             if text[i + j] != sub[j]:
@@ -33,44 +37,44 @@ def search(
     method: str = 'first',
     count: Optional[int] = None
 ) -> Optional[Union[tuple[int, ...], dict[str, tuple[int, ...]]]]:
-    """Ищет вхождения подстроки или списка подстрок в строке.
-
-    :param string: Исходная строка для поиска.
-    :param sub_string: Одна подстрока или список подстрок.
-    :param case_sensitivity: Учитывать ли регистр (True - да, False - нет).
-    :param method: 'first' - с начала, 'last' - с конца.
-    :param count: Сколько первых вхождений найти (None - все).
-    :return: Кортеж индексов, словарь с кортежами или None.
+    """Ищет подстроку (или несколько) в строке.
+    
+    string - текст, где ищем.
+    sub_string - что ищем (строка или список).
+    case_sensitivity - если True, то регистр важен.
+    method - 'first' (с начала) или 'last' (с конца).
+    count - сколько вхождений вернуть (None - все).
     """
-    # Если регистр не важен, приводим все к нижнему регистру
+    # Если регистр не важен, переводим в нижний
     if not case_sensitivity:
         search_string = string.lower()
     else:
         search_string = string
 
-    # Если передана одна подстрока, делаем из нее список для удобства
+    # Приводим все к списку, чтобы код ниже был одинаковым
     is_single = isinstance(sub_string, str)
     sub_strings = [sub_string] if is_single else sub_string
 
     result_dict = {}
 
     for sub in sub_strings:
+        # Тоже переводим в нижний регистр, если нужно
         search_sub = sub.lower() if not case_sensitivity else sub
         
-        # Находим все индексы
+        # Ищем все совпадения
         indices = _find_all_occurrences(search_string, search_sub)
 
-        # Если нужен поиск с конца, просто разворачиваем список индексов
+        # Если ищем с конца, просто переворачиваем список
         if method == 'last':
             indices.reverse()
 
-        # Если задан лимит (count), обрезаем список
+        # Ограничиваем количество, если задано
         if count is not None:
             indices = indices[:count]
 
         result_dict[sub] = tuple(indices) if indices else None
 
-    # Формируем ответ в зависимости от того, что просили найти (строку или список)
+    # Возвращаем то, что просили: одно значение или словарь
     if is_single:
         return result_dict[sub_string]
 
