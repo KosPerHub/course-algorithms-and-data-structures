@@ -1,6 +1,6 @@
 # course-algorithms-and-data-structures
 
-# Музыкальный плеер
+# Работа 1: Музыкальный плеер
 
 ## Установка и запуск
     pip install -r requirements.txt
