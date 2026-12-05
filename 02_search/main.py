@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-"""Консольная утилита для поиска подстрок."""
 
 import argparse
 import time
@@ -55,7 +54,7 @@ def run_search(args: argparse.Namespace) -> None:
         count=args.count
     )
 
-    # Красиво выводим результат
+    # Выводим результат
     print("\n--- Результаты поиска ---")
     if isinstance(result, dict):
         for sub, indices in result.items():
