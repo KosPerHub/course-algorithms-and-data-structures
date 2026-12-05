@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+"""Консольная утилита для поиска подстрок."""
 
 import argparse
 import time
@@ -8,7 +9,7 @@ import search
 
 
 def timer_decorator(func: Callable) -> Callable:
-    """Декоратор для замера времени выполнения функции."""
+    """Декоратор, который печатает время работы функции."""
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         start_time = time.perf_counter()
         result = func(*args, **kwargs)
@@ -20,8 +21,8 @@ def timer_decorator(func: Callable) -> Callable:
 
 @timer_decorator
 def run_search(args: argparse.Namespace) -> None:
-    """Запускает поиск и выводит результат на экран."""
-    # Получаем текст: либо из файла, либо из аргумента
+    """Основная функция: готовит данные, ищет и выводит результат."""
+    # Берем текст из файла или из строки
     if args.file:
         try:
             with open(args.file, 'r', encoding='utf-8') as f:
@@ -36,16 +37,16 @@ def run_search(args: argparse.Namespace) -> None:
         print("Ошибка: Не передана строка или файл для поиска.")
         return
 
-    # Преобразуем строку подстрок в список
+    # Разделяем подстроки по запятой
     sub_strings = [s.strip() for s in args.patterns.split(',')]
     
-    # Если подстрока одна, передадим её как строку
+    # Если подстрока одна, передаем строку, а не список
     if len(sub_strings) == 1:
         sub_input = sub_strings[0]
     else:
         sub_input = sub_strings
 
-    # Вызываем функцию поиска
+    # Запускаем поиск
     result = search.search(
         string=text,
         sub_string=sub_input,
@@ -54,7 +55,7 @@ def run_search(args: argparse.Namespace) -> None:
         count=args.count
     )
 
-    # Выводим результат
+    # Печатаем то, что нашли
     print("\n--- Результаты поиска ---")
     if isinstance(result, dict):
         for sub, indices in result.items():
@@ -70,7 +71,7 @@ def run_search(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    """Настройка аргументов командной строки и запуск."""
+    """Настраиваем консольные аргументы и запускаем."""
     parser = argparse.ArgumentParser(description="Утилита поиска подстрок")
     
     parser.add_argument('-s', '--string', type=str, help="Строка для поиска", default="")
