@@ -5,10 +5,6 @@ from typing import Union, Optional
 
 
 def _find_all_occurrences(text: str, sub: str) -> list[int]:
-    """Вспомогательная функция прямого поиска всех вхождений.
-    
-    Возвращает список индексов, где начинается подстрока.
-    """
     results = []
     n = len(text)
     m = len(sub)
