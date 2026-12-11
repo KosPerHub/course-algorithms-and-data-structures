@@ -33,8 +33,9 @@ def run_search(args: argparse.Namespace) -> None:
     else:
         text = args.string
 
-    if not text:
-        print("Ошибка: Не передана строка или файл для поиска.")
+    # Проверяем, что текст вообще был передан (None), а не просто пустая строка 
+    if text is None:
+        print("Ошибка: Не передан текст для поиска (используйте -s или -f).")
         return
 
     # Разделяем подстроки по запятой
@@ -74,7 +75,7 @@ def main() -> None:
     """Настраиваем консольные аргументы и запускаем."""
     parser = argparse.ArgumentParser(description="Утилита поиска подстрок")
     
-    parser.add_argument('-s', '--string', type=str, help="Строка для поиска", default="")
+    parser.add_argument('-s', '--string', type=str, help="Строка для поиска", default=None)
     parser.add_argument('-f', '--file', type=str, help="Путь к файлу для поиска")
     parser.add_argument('-p', '--patterns', type=str, required=True, help="Подстрока или подстроки через запятую")
     parser.add_argument('-c', '--case', action='store_true', help="Учитывать регистр (по умолчанию False)")
