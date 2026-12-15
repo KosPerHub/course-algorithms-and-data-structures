@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-"""Консольная утилита для поиска подстрок."""
 
 import argparse
 import time
@@ -22,7 +21,7 @@ def timer_decorator(func: Callable) -> Callable:
 @timer_decorator
 def run_search(args: argparse.Namespace) -> None:
     """Основная функция: готовит данные, ищет и выводит результат."""
-    # Берем текст из файла или из строки
+    # берём текст из файла или из строки
     if args.file:
         try:
             with open(args.file, 'r', encoding='utf-8') as f:
@@ -33,21 +32,21 @@ def run_search(args: argparse.Namespace) -> None:
     else:
         text = args.string
 
-    # Проверяем, что текст вообще был передан (None), а не просто пустая строка 
+    # важно: None значит "не передали", а "" — это нормальная пустая строка
     if text is None:
         print("Ошибка: Не передан текст для поиска (используйте -s или -f).")
         return
 
-    # Разделяем подстроки по запятой
+    # подстроки разделяем по запятой
     sub_strings = [s.strip() for s in args.patterns.split(',')]
-    
-    # Если подстрока одна, передаем строку, а не список
+
+    # если подстрока одна — передаём строку, если несколько — список
     if len(sub_strings) == 1:
         sub_input = sub_strings[0]
     else:
         sub_input = sub_strings
 
-    # Запускаем поиск
+    # запускаем поиск
     result = search.search(
         string=text,
         sub_string=sub_input,
@@ -56,7 +55,7 @@ def run_search(args: argparse.Namespace) -> None:
         count=args.count
     )
 
-    # Печатаем то, что нашли
+    # печатаем то, что нашли
     print("\n--- Результаты поиска ---")
     if isinstance(result, dict):
         for sub, indices in result.items():
@@ -74,14 +73,15 @@ def run_search(args: argparse.Namespace) -> None:
 def main() -> None:
     """Настраиваем консольные аргументы и запускаем."""
     parser = argparse.ArgumentParser(description="Утилита поиска подстрок")
-    
+
+    # default=None, чтобы отличать пустую строку от отсутствия аргумента
     parser.add_argument('-s', '--string', type=str, help="Строка для поиска", default=None)
     parser.add_argument('-f', '--file', type=str, help="Путь к файлу для поиска")
     parser.add_argument('-p', '--patterns', type=str, required=True, help="Подстрока или подстроки через запятую")
     parser.add_argument('-c', '--case', action='store_true', help="Учитывать регистр (по умолчанию False)")
     parser.add_argument('-m', '--method', type=str, choices=['first', 'last'], default='first', help="Направление поиска")
     parser.add_argument('-n', '--count', type=int, default=None, help="Количество вхождений для поиска")
-    
+
     args = parser.parse_args()
     run_search(args)
 
