@@ -9,7 +9,7 @@ import my_sort
 
 def parse_data(raw_text: str, data_type: str) -> list:
     """Превращает строку в список чисел или строк."""
-    # пустая строка — это нормально, возвращаем пустой список
+    # пустая строка — это нормально, просто пустой список
     if not raw_text or not raw_text.strip():
         return []
 
@@ -19,7 +19,7 @@ def parse_data(raw_text: str, data_type: str) -> list:
         try:
             return [int(x) for x in items]
         except ValueError:
-            raise ValueError("Некоторые данные не являются целыми числами.")
+            raise ValueError("Некоторые данные не являются целыми числами.") from None
     return items
 
 
@@ -42,8 +42,16 @@ def main() -> None:
         if args.size < 1:
             print("Ошибка: Размер списка должен быть больше 0.")
             return
+        if args.size > 500:
+            print("Ошибка: Слишком большой размер для визуализации (максимум 500).")
+            return
 
-        import visualizer  # pylint: disable=import-outside-toplevel
+        try:
+            import visualizer  # pylint: disable=import-outside-toplevel
+        except ImportError:
+            print("Ошибка: Не установлен tkinter. На Linux: sudo apt-get install python3-tk")
+            return
+
         random_arr = [random.randint(1, 100) for _ in range(args.size)]
         print("Случайный список:", random_arr)
         sorted_arr = visualizer.visualize_sort(random_arr)
@@ -53,10 +61,13 @@ def main() -> None:
     # читаем данные из файла или из строки
     if args.file:
         try:
-            with open(args.file, 'r', encoding='utf-8') as f:
+            with open(args.file, 'r', encoding='utf-8-sig') as f:
                 raw_text = f.read()
         except FileNotFoundError:
             print(f"Ошибка: Файл '{args.file}' не найден.")
+            return
+        except UnicodeDecodeError:
+            print(f"Ошибка: Не удалось прочитать файл '{args.file}' (проблема с кодировкой).")
             return
         except OSError:
             print(f"Ошибка: Не удалось прочитать файл '{args.file}'.")
