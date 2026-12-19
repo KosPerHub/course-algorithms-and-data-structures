@@ -46,8 +46,7 @@ def _parse_header(line: str) -> tuple:
     parts = line.split()
     if len(parts) != 2:
         raise ValueError(
-            "Заголовок должен содержать два числа: строки и столбцы, например '21 31'."
-        )
+            "Заголовок должен содержать два числа: строки и столбцы, например '21 31'.")
     try:
         rows, cols = int(parts[0]), int(parts[1])
     except ValueError:
@@ -72,7 +71,10 @@ def _parse_rows(body: list, cols: int) -> list:
 
 
 def load_text(file_path: str) -> list:
-    """Загружает лабиринт из текста: заголовок с размерами + строки из 0/1."""
+    """Загружает лабиринт из текста: заголовок с размерами + строки из 0/1.
+
+    Пустые строки игнорируются, пробелы между цифрами и BOM допускаются.
+    """
     _check_file_path(file_path)
     try:
         with open(file_path, "r", encoding="utf-8-sig") as file:
@@ -81,8 +83,7 @@ def load_text(file_path: str) -> list:
         raise ValueError(f"Файл '{file_path}' не найден.") from None
     except UnicodeDecodeError:
         raise ValueError(
-            f"Не удалось прочитать '{file_path}': файл не в кодировке UTF-8."
-        ) from None
+            f"Не удалось прочитать '{file_path}': файл не в кодировке UTF-8.") from None
     except OSError as err:
         raise ValueError(f"Не удалось прочитать файл '{file_path}': {err}.") from err
 
@@ -107,6 +108,7 @@ def _draw_cell(draw: Any, row: int, col: int, scale: int, color: tuple) -> None:
 
 def _render(labyrinth: list, scale: int, way: Optional[list], endpoints: Optional[tuple]) -> Any:
     """Рисует сетку на холсте: стены, путь, метки входа и выхода."""
+    # Pillow нужен только для картинок — текстовые команды работают и без него
     from PIL import Image, ImageDraw  # pylint: disable=import-outside-toplevel
 
     rows, cols = len(labyrinth), len(labyrinth[0])
