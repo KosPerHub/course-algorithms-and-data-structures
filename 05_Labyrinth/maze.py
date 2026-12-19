@@ -44,20 +44,48 @@ def check_point(labyrinth: list, point, name: str) -> tuple:
     return row, col
 
 
+def find_border_passages(labyrinth: list) -> list:
+    """Проходы на внешней границе — кандидаты во вход и выход, в порядке обхода по строкам."""
+    if not labyrinth or not labyrinth[0]:
+        return []
+    rows, cols = len(labyrinth), len(labyrinth[0])
+    points = []
+    for row in range(rows):
+        for col in range(cols):
+            if row in (0, rows - 1) or col in (0, cols - 1):
+                if labyrinth[row][col] == PASSAGE:
+                    points.append((row, col))
+    return points
+
+
+def resolve_endpoints(labyrinth: list, start: Optional[tuple] = None,
+                      end: Optional[tuple] = None) -> Optional[tuple]:
+    """Подбирает вход и выход: явные точки либо первый/последний проход на границе.
+
+    Возвращает None, если проходов на границе меньше двух — входа и выхода нет.
+    """
+    if start is not None and end is not None:
+        return start, end
+    border = find_border_passages(labyrinth)
+    if len(border) < 2:
+        return None
+    return (border[0] if start is None else start,
+            border[-1] if end is None else end)
+
+
 def solve_maze(labyrinth: list, start: Optional[tuple] = None,
                end: Optional[tuple] = None) -> list:
-    """Ищет кратчайший путь BFS (волновой алгоритм Ли).
+    """Ищет кратчайший путь BFS (алгоритм Ли), возвращает список точек [строка, столбец].
 
-    Возвращает список точек [строка, столбец].
-    labyrinth — сетка из '0'/'1'; start/end по умолчанию (1, 1) и (строки-2, столбцы-2).
-    Если пути нет — возвращает пустой список.
+    Без явных точек вход/выход — проходы на внешней границе; если их меньше двух
+    или пути нет — возвращается пустой список.
     """
     validate_grid(labyrinth)
     rows, cols = len(labyrinth), len(labyrinth[0])
-    if start is None:
-        start = (1, 1)
-    if end is None:
-        end = (rows - 2, cols - 2)
+    points = resolve_endpoints(labyrinth, start, end)
+    if points is None:
+        return []  # у лабиринта нет входа и выхода
+    start, end = points
     start = check_point(labyrinth, start, "Начальная точка")
     end = check_point(labyrinth, end, "Конечная точка")
     if start == end:
@@ -109,7 +137,6 @@ class Maze:
             raise ValueError("Seed должен быть целым числом.")
         self.height = height
         self.width = width
-        self.seed = seed
         self.list_maze: list = []
         self.list_way: list = []
         self._rng = random.Random(seed)
@@ -162,9 +189,8 @@ class Maze:
             walls.extend(self.collect_walls(cell))
         return self.list_maze
 
-    def solve_maze(self, start: Optional[tuple] = None,
-                   end: Optional[tuple] = None) -> list:
-        """Решает лабиринт BFS, сохраняет путь в list_way и возвращает его."""
+    def solve_maze(self, start: Optional[tuple] = None, end: Optional[tuple] = None) -> list:
+        """Решает лабиринт BFS (вход/выход — проходы на границе), сохраняет путь в list_way."""
         if not self.list_maze:
             raise ValueError("Лабиринт ещё не сгенерирован — сначала вызовите generate().")
         self.list_way = solve_maze(self.list_maze, start, end)
@@ -175,7 +201,7 @@ def generate_maze(height: int, width: int, seed: Optional[int] = None) -> list:
     """Генерирует лабиринт Прима размера height x width клеток, возвращает сетку '0'/'1'.
 
     Сетка (2*height+1) x (2*width+1): '1' — стена, '0' — проход.
-    Вход — (1, 1), выход — (2*height-1, 2*width-1). seed фиксирует случайность.
+    Вход — прорезь (0, 1), выход — (2*height, 2*width-1). seed фиксирует случайность.
     """
     labyrinth = Maze(height, width, seed)
     return labyrinth.generate()
