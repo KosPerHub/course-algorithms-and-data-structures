@@ -23,18 +23,19 @@ def _rows(*lines: str) -> list:
         (
             1, 1,
             _rows("101", "101", "101"),
-            [[1, 1]],
+            [[0, 1], [1, 1], [2, 1]],
         ),
         (
             2, 2,
             _rows("10111", "10101", "10101", "10001", "11101"),
-            [[1, 1], [2, 1], [3, 1], [3, 2], [3, 3]],
+            [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [4, 3]],
         ),
     ],
 )
-def test_maze(mocker: MockerFixture, height: int, width: int,
-              expected: list, way: list) -> None:
+def test_maze(mocker: MockerFixture, height: int, width: int, expected: list, way: list) -> None:
     """Генерация и решение: случайный выбор стены подменён детерминированным правилом."""
+    # аналог шаблона преподавателя: mocker.patch подменяет шаг алгоритма;
+    # у Прима шаг один — choose_wall; берём последнюю стену, результат становится точным
     mocker.patch(
         "maze.Maze.choose_wall",
         autospec=True,
@@ -48,7 +49,7 @@ def test_maze(mocker: MockerFixture, height: int, width: int,
 
 
 def _flood(labyrinth: list, start: tuple) -> set:
-    """Обход по проходам ('0') — множество достижимых ячеек."""
+    """Обход по проходам ('0') — множество достижимых ячеек (для проверки связности)."""
     seen = {start}
     queue = [start]
     while queue:
@@ -108,6 +109,27 @@ def test_solve_no_path() -> None:
 def test_solve_start_equals_end() -> None:
     """Старт совпадает с финишем — путь из одной точки."""
     assert maze.solve_maze(SIMPLE, (1, 1), (1, 1)) == [[1, 1]]
+
+
+@pytest.mark.parametrize("grid", [
+    _rows("111", "101", "101"),  # случай преподавателя: на границе только один проход
+    _rows("111", "101", "111"),  # граница глухая полностью
+])
+def test_maze_without_entrance_and_exit(grid: list) -> None:
+    """Меньше двух проходов на границе — входа и выхода нет, решения нет."""
+    assert not maze.solve_maze(grid)
+
+
+def test_default_endpoints_are_border_openings() -> None:
+    """Без явных точек путь идёт от входа на границе до выхода на границе."""
+    labyrinth = maze.generate_maze(1, 1, seed=1)
+    assert maze.solve_maze(labyrinth) == [[0, 1], [1, 1], [2, 1]]
+
+
+def test_explicit_points_inside_closed_maze() -> None:
+    """Явные точки — это запрос пути между клетками, он работает и без входа/выхода."""
+    grid = _rows("111", "101", "101")
+    assert maze.solve_maze(grid, (1, 1), (2, 1)) == [[1, 1], [2, 1]]
 
 
 @pytest.mark.parametrize("start", [(1, 0), (9, 9), (0, 0), ("1", 1), (1,), (True, 1)])
@@ -179,7 +201,7 @@ def test_save_image_with_path(tmp_path) -> None:
     labyrinth = maze.generate_maze(3, 3, seed=11)
     way = maze.solve_maze(labyrinth)
     file_path = str(tmp_path / "solved.png")
-    maze_io.save_image(labyrinth, file_path, scale=5, way=way, endpoints=((1, 1), (5, 5)))
+    maze_io.save_image(labyrinth, file_path, scale=5, way=way, endpoints=((0, 1), (6, 5)))
     with Image.open(file_path) as image:
         assert image.size == (35, 35)
 
